@@ -19,13 +19,8 @@ public class Day3(ITestOutputHelper output)
         var matrix = _lines.Select(l => l.ToCharArray()).ToArray();
         var squares = new HashSet<Square>();
 
-        foreach (var topLeft in matrix.Cells())
+        foreach (var topLeft in matrix.Cells().Where(c => c == '#'))
         {
-            if (topLeft != '#')
-            {
-                continue;
-            }
-
             foreach (var topRight in matrix.RightCells(topLeft).Where(c => c == '#'))
             {
                 var dist = topRight.X - topLeft.X;
@@ -58,13 +53,8 @@ public class Day3(ITestOutputHelper output)
         var matrix = _lines.Select(l => l.ToCharArray()).ToArray();
         var squares = new HashSet<Square>();
 
-        foreach (var topLeft in matrix.Cells())
+        foreach (var topLeft in matrix.Cells().Where(c => c == '#'))
         {
-            if (topLeft != '#')
-            {
-                continue;
-            }
-
             foreach (var topRight in matrix.Cells()
                          .Where(c => c.X > topLeft.X && c.Y >= topLeft.Y && c == '#'))
             {
