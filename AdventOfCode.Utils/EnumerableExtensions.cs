@@ -15,7 +15,7 @@ public static class EnumerableExtensions
         this IEnumerable<T> items, int length, bool withRepetition = false)
         => new Combinations<T>(
             items, length, withRepetition 
-                ? GenerateOption.WithRepetition 
+                ? GenerateOption.WithRepetition
                 : GenerateOption.WithoutRepetition);
     
     public static IEnumerable<IEnumerable<T>> Variations<T>(
@@ -24,6 +24,14 @@ public static class EnumerableExtensions
             items, length, withRepetition
                 ? GenerateOption.WithRepetition 
                 : GenerateOption.WithoutRepetition);
+    
+    public static IEnumerable<IEnumerable<T>> Variations<T>(
+        this IEnumerable<T> items, int minLength, int maxLength, bool withRepetition = false)
+        => Enumerable.Range(minLength, maxLength - minLength + 1)
+            .SelectMany(length => new Variations<T>(
+            items, length, withRepetition
+                ? GenerateOption.WithRepetition 
+                : GenerateOption.WithoutRepetition));
     
     /// <summary>
     /// Searches for a sequence made of the given element repeated and returns
