@@ -57,6 +57,15 @@ public static class MatrixExtensions
         => cell.Y == 0 || cell.X == 0 || cell.Y == m.Length - 1 || cell.X == m[cell.Y].Length - 1;
 
     /// <summary>
+    /// Yields all cells in the perimeter of the matrix, clockwise, from the top left.
+    /// </summary>
+    public static IEnumerable<Cell<T>> PerimeterCells<T>(this T[][] m)
+        => m.Row(0)
+            .Concat(m.Column(m[0].Length - 1).Skip(1).Take(m.Length - 1))
+            .Concat(m.Row(m.Length - 1).Reverse().Skip(1).Take(m[0].Length - 1))
+            .Concat(m.Column(0).Reverse().Skip(1).Take(m.Length - 1));
+    
+    /// <summary>
     /// Yields all cells above the given Y with the same X.
     /// </summary>
     public static IEnumerable<Cell<T>> AboveCells<T>(this T[][] m, Cell<T> cell)
