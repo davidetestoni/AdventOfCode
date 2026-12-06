@@ -17,6 +17,28 @@ public static class MatrixExtensions
     }
 
     /// <summary>
+    /// Yields all rows of the matrix.
+    /// </summary>
+    public static IEnumerable<IEnumerable<Cell<T>>> Rows<T>(this T[][] m)
+    {
+        for (var y = 0; y < m.Length; y++)
+        {
+            yield return m.Row(y);
+        }
+    }
+
+    /// <summary>
+    /// Yields all columns of the matrix.
+    /// </summary>
+    public static IEnumerable<IEnumerable<Cell<T>>> Columns<T>(this T[][] m)
+    {
+        for (var x = 0; x < m[0].Length; x++)
+        {
+            yield return m.Column(x);
+        }
+    }
+
+    /// <summary>
     /// Yields all cells of a matrix row given its index.
     /// </summary>
     public static IEnumerable<Cell<T>> Row<T>(this T[][] m, int rowIndex)
@@ -270,6 +292,18 @@ public static class MatrixExtensions
             yield return new Cell<T>(y - 1, x - 1, m[y - 1][x - 1]);
         }
     }
+
+    /// <summary>
+    /// Returns a copy of the matrix that was rotated clockwise by 90 degrees.
+    /// </summary>
+    public static T[][] Rotate<T>(this T[][] m)
+        => [.. m.Columns().Select(c => c.Reverse().Select(cell => cell.Value).ToArray())];
+
+    /// <summary>
+    /// Returns a copy of the matrix that was horizontally flipped.
+    /// </summary>
+    public static T[][] Flip<T>(this T[][] m)
+        => [.. m.Rows().Select(r => r.Reverse().Select(cell => cell.Value).ToArray())];
 }
 
 public readonly record struct Cell<T>(int Y, int X, T Value)
