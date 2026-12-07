@@ -12,36 +12,38 @@ public class Day7(ITestOutputHelper output)
     public void Part1()
     {
         var directives = _lines.Select(ParseDirective).ToArray();
-        var variables = directives.SelectMany<Directive, string>(d => d switch
-        {
-            AbsoluteCoordsDirective a => [a.Location],
-            RelativeCoordsDirective r => [r.Location, r.From],
-            HalfwayBetweenDirective h => [h.Location, h.From, h.To],
-            _ => throw new NotImplementedException()
-        }).Distinct().ToArray();
         
-        // We could build a dependency graph here, or we can use a system of linear
-        // equations, but we have to use SVD because there are also useless equations
-        // (e.g. "G is +0,-0 from H", but neither G nor H appear anywhere else, so they
-        // can assume any value and the equation would have infinitely many solutions).
-        // https://en.wikipedia.org/wiki/Singular_value_decomposition
-        
-        // Note: solving the linear system ended up being quite slow, so the
-        // dependency graph would have been the smarter choice...
+        // We build a dependency graph since it's faster
+        var map = directives.ToLookup(d => d.Location);
 
-        var solutions = SolveSystem(directives, variables, out var map);
-
-        var shovel = solutions[map["SHOVEL"]];
+        var shovel = Find("SHOVEL");
         
         output.WriteLine(shovel.ToString());
         
-        Assert.Equal(11063, shovel.x);
-        Assert.Equal(10112, shovel.y);
+        Assert.Equal(11063, shovel.X);
+        Assert.Equal(10112, shovel.Y);
+        return;
+
+        Coords Find(string location) => map[location].Single() switch
+        {
+            AbsoluteCoordsDirective a => (a.X, a.Y),
+            RelativeCoordsDirective r => Find(r.From) + (r.DeltaX, r.DeltaY),
+            HalfwayBetweenDirective h => (Find(h.From) + Find(h.To)) / 2,
+            _ => throw new NotImplementedException()
+        };
     }
 
     [Fact]
     public void Part2()
     {
+        // Here we cannot use the dependency graph since X depends on variables with
+        // missing or multiple definitions.
+        // We can use a system of linear equations, but we have to use SVD because
+        // there are also useless equations (e.g. "G is +0,-0 from H",
+        // but neither G nor H appear anywhere else, so they can assume any value
+        // and the equation would have infinitely many solutions).
+        // https://en.wikipedia.org/wiki/Singular_value_decomposition
+        
         var directives = _lines.Select(ParseDirective).ToArray();
         var variables = directives.SelectMany<Directive, string>(d => d switch
         {
@@ -151,8 +153,26 @@ public class Day7(ITestOutputHelper output)
         throw new FormatException("Invalid directive");
     }
 
-    private abstract record Directive;
-    private record AbsoluteCoordsDirective(string Location, int X, int Y) : Directive;
-    private record RelativeCoordsDirective(string Location, string From, int DeltaX, int DeltaY) : Directive;
-    private record HalfwayBetweenDirective(string Location, string From, string To) : Directive;
+    private abstract record Directive(string Location);
+    private record AbsoluteCoordsDirective(string Location, int X, int Y) : Directive(Location);
+    private record RelativeCoordsDirective(string Location, string From, int DeltaX, int DeltaY) : Directive(Location);
+    private record HalfwayBetweenDirective(string Location, string From, string To) : Directive(Location);
+
+    private record Coords(int X, int Y)
+    {
+        public static Coords operator +(Coords a, Coords b)
+            => new(a.X + b.X, a.Y + b.Y);
+
+        public static Coords operator /(Coords a, Coords b)
+            => new(a.X / b.X, a.Y / b.Y);
+
+        public static Coords operator /(Coords a, int divisor)
+            => new(a.X / divisor, a.Y / divisor);
+
+        public static implicit operator Coords((int X, int Y) tuple)
+            => new(tuple.X, tuple.Y);
+
+        public static implicit operator (int X, int Y)(Coords coords)
+            => (coords.X, coords.Y);
+    }
 }
