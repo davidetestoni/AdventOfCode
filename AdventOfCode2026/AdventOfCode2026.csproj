@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
@@ -47,11 +47,18 @@
       <Content Include="Data\Day6.txt">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </Content>
+      <None Remove="Data\Day7.txt" />
+      <Content Include="Data\Day7.txt">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </Content>
     </ItemGroup>
 
     <ItemGroup>
       <Reference Include="Dijkstra.NET">
         <HintPath>..\..\..\.nuget\packages\dijkstra.net\1.2.1\lib\netstandard1.3\Dijkstra.NET.dll</HintPath>
+      </Reference>
+      <Reference Include="MathNet.Numerics">
+        <HintPath>..\..\..\.nuget\packages\mathnet.numerics\5.0.0\lib\net6.0\MathNet.Numerics.dll</HintPath>
       </Reference>
     </ItemGroup>
 
