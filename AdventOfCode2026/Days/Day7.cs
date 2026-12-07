@@ -13,7 +13,7 @@ public class Day7(ITestOutputHelper output)
     {
         var directives = _lines.Select(ParseDirective).ToArray();
         
-        // We build a dependency graph since it's faster
+        // We use recursive dependency resolution since it's faster
         var map = directives.ToLookup(d => d.Location);
 
         var shovel = Find("SHOVEL");
@@ -36,7 +36,7 @@ public class Day7(ITestOutputHelper output)
     [Fact]
     public void Part2()
     {
-        // Here we cannot use the dependency graph since X depends on variables with
+        // Here we cannot use the dependency resolution since X depends on variables with
         // missing or multiple definitions.
         // We can use a system of linear equations, but we have to use SVD because
         // there are also useless equations (e.g. "G is +0,-0 from H",
